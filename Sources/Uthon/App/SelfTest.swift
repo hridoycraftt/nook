@@ -903,6 +903,39 @@ enum SelfTest {
         info("Apple Intelligence on this Mac", AIService.shared.availability.message)
         check("AI tab can be hidden", { library.aiEnabled = false; let hidden = !settings.visibleIslandTabs.contains(.assistant); library.aiEnabled = true; return hidden }())
 
+        step("Every widget reaches every place")
+        // A widget added in an update must show up in the presets and in the side dock too,
+        // not only on Home. These checks fail as soon as a new widget is left out anywhere.
+        let inPresets = Set(HomePreset.all.flatMap { $0.pages.flatMap { $0 } })
+        let missingFromPresets = HomeWidget.allCases.filter { !inPresets.contains($0) }
+        check("Every Home widget is in at least one preset", missingFromPresets.isEmpty,
+              missingFromPresets.map(\.rawValue).joined(separator: ", "))
+        let missingFromDock = HomeWidget.allCases.filter { WidgetKind.dockKind(for: $0) == nil }
+        check("Every Home widget can also go in the side dock", missingFromDock.isEmpty,
+              missingFromDock.map(\.rawValue).joined(separator: ", "))
+        let overfull = HomePreset.all.filter { preset in
+            preset.pages.count > HomeWidget.maxPages || preset.pages.contains { $0.reduce(0) { $0 + $1.defaultSlots } > HomeWidget.maxSlots }
+        }
+        check("Every preset fits the island (5 slots a page, 3 pages)", overfull.isEmpty, overfull.map(\.id).joined(separator: ", "))
+        let badProfiles = Profiles.presets.filter { profile in
+            profile.homePages.flatMap { $0 }.contains { HomeItem(rawValue: $0) == nil }
+                || profile.homePages.count > HomeWidget.maxPages
+                || profile.homePages.contains { page in page.compactMap(HomeWidget.init(rawValue:)).reduce(0) { $0 + $1.defaultSlots } > HomeWidget.maxSlots }
+        }
+        check("Every built-in profile uses real widgets and fits", badProfiles.isEmpty, badProfiles.map(\.name).joined(separator: ", "))
+        let hasBangla = { (text: String) in Localization.bangla[text] != nil || Localization.banglaNew[text] != nil }
+        let untranslated = HomePreset.all.filter { !hasBangla($0.name) || !hasBangla($0.summary) }
+        check("Every preset has a Bangla name and description", untranslated.isEmpty, untranslated.map(\.id).joined(separator: ", "))
+        let untranslatedDock = WidgetKind.allCases.filter { !hasBangla($0.title) }
+        check("Every side dock widget has a Bangla name", untranslatedDock.isEmpty, untranslatedDock.map(\.title).joined(separator: ", "))
+        let newKinds = WidgetKind.allCases.filter { !WidgetKind.original.contains($0) }
+        check("Dock widgets from updates start switched off", newKinds.allSatisfy { !settings.isVisible($0) },
+              newKinds.filter { settings.isVisible($0) }.map(\.rawValue).joined(separator: ", "))
+        let savedHidden = settings.hiddenWidgets
+        settings.setVisible(.prayer, true)
+        check("A Home widget turned on in the side dock is shown there", settings.visibleWidgets.contains(.prayer))
+        settings.hiddenWidgets = savedHidden
+
         step("Pop-up durations")
         let savedDurations = library.peekDurations
         check("Every pop-up has a duration setting", PeekType.allCases.allSatisfy { library.peekSeconds($0) >= 0.5 })

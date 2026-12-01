@@ -19,6 +19,7 @@ enum SettingsSearch {
         }
         list += LiveStyle.allCases.map { ($0.title, .wallpaper) }
         list += HomeWidget.allCases.map { ($0.title, .home) }
+        list += WidgetKind.allCases.map { ($0.title, .dock) }
         list += PeekType.allCases.map { ($0.title, .alerts) }
         list += IslandTab.allCases.map { ($0.title, .island) }
         return list

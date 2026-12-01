@@ -12,7 +12,7 @@ enum Profiles {
             theme: ThemeColor.lavender.rawValue, builtIn: true),
         LayoutProfile(
             id: UUID(uuidString: "6E6F6F6B-0000-4000-8000-000000000002")!, name: "Office", symbol: "briefcase.fill",
-            homePages: [["calendar", "weather", "todo", "system", "batteries"], ["bookmarks", "worldClock", "shortcuts", "notes"]],
+            homePages: [["calendar", "weather", "todo", "system", "batteries"], ["bookmarks", "worldClock", "shortcuts", "notes", "digest"], ["network"]],
             controls: ["keepAwake", "screenshot", "sleepDisplay", "sound", "colorPicker", "activityMonitor", "screenRecording", "focusTimer"],
             tabs: ["home", "controls", "search", "clipboard", "shelf", "timer", "notes", "mirror"], hiddenTabs: [],
             theme: ThemeColor.ocean.rawValue, builtIn: true),
@@ -24,7 +24,7 @@ enum Profiles {
             theme: ThemeColor.rose.rawValue, builtIn: true),
         LayoutProfile(
             id: UUID(uuidString: "6E6F6F6B-0000-4000-8000-000000000004")!, name: "Family", symbol: "house.fill",
-            homePages: [["music", "calendar", "countdown", "prayer"], ["weather", "worldClock", "bookmarks", "todo", "notes"]],
+            homePages: [["music", "calendar", "countdown", "prayer"], ["weather", "worldClock", "bookmarks", "todo", "notes"], ["verse", "ramadan", "digest"]],
             controls: ["keepAwake", "appearance", "sound", "screenshot", "sleepDisplay", "emptyTrash"],
             tabs: ["home", "controls", "search", "shelf", "timer", "clipboard", "notes", "mirror"], hiddenTabs: [],
             theme: ThemeColor.terracotta.rawValue, builtIn: true),

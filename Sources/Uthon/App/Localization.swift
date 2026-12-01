@@ -181,7 +181,7 @@ enum Localization {
         "Music, today, weather and your apps": "গান, আজ, আবহাওয়া আর তোমার অ্যাপ", "Calendar, to-dos, system and quick links": "ক্যালেন্ডার, করণীয়, সিস্টেম আর লিংক",
         "Big player with quick controls": "বড় প্লেয়ার আর কুইক কন্ট্রোল", "To-dos, notes, calendar and countdowns": "করণীয়, নোট, ক্যালেন্ডার আর কাউন্টডাউন",
         "Music, family days, prayer and clocks": "গান, পারিবারিক দিন, নামাজ আর ঘড়ি", "Prayer times, calendar, weather and clocks": "নামাজের সময়, ক্যালেন্ডার, আবহাওয়া আর ঘড়ি",
-        "CPU, memory, batteries and controls": "CPU, মেমরি, ব্যাটারি আর কন্ট্রোল", "Just the date and the weather": "শুধু তারিখ আর আবহাওয়া",
+        "CPU, memory, batteries and controls": "CPU, মেমরি, ব্যাটারি আর কন্ট্রোল", "CPU, memory, batteries and internet": "CPU, মেমরি, ব্যাটারি আর ইন্টারনেট", "Faith": "দ্বীন", "Quran & Hadith, prayer, Ramadan and Hijri": "কুরআন ও হাদিস, নামাজ, রমজান আর হিজরি", "Just the date and the weather": "শুধু তারিখ আর আবহাওয়া",
         "Play on": "চালাও",
         "Charge soon": "চার্জ দাও", "Good": "ভালো", "Keyboard & Mouse": "কীবোর্ড ও মাউস", "Bluetooth device": "Bluetooth ডিভাইস", "Headphones": "হেডফোন",
         "Disk": "ডিস্ক",

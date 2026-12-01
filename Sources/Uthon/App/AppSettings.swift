@@ -179,10 +179,49 @@ enum DockEdge: String, CaseIterable, Identifiable {
 
 enum WidgetKind: String, CaseIterable, Identifiable {
     case clock, nowPlaying, stats, shortcuts, shelf, downloads, todo, care
+    // Home widgets that can also sit in the side dock (the same widget, drawn full width).
+    case weather, batteries, network, prayer, ramadan, verse, worldClock, countdown
+    case bookmarks, notes, digest, controls
 
     var id: String { rawValue }
 
+    /// The side dock's own widgets; the rest came later and start switched off, so an
+    /// update never fills someone's dock by itself (they are one switch away in Settings).
+    static let original: [WidgetKind] = [.clock, .nowPlaying, .stats, .shortcuts, .shelf, .downloads, .todo, .care]
+
+    /// The Home widget this dock widget shows, for those shared with Home.
+    var homeWidget: HomeWidget? {
+        switch self {
+        case .weather: return .weather
+        case .batteries: return .batteries
+        case .network: return .network
+        case .prayer: return .prayer
+        case .ramadan: return .ramadan
+        case .verse: return .verse
+        case .worldClock: return .worldClock
+        case .countdown: return .countdown
+        case .bookmarks: return .bookmarks
+        case .notes: return .notes
+        case .digest: return .digest
+        case .controls: return .controls
+        default: return nil
+        }
+    }
+
+    /// Where a Home widget lives in the side dock (every Home widget has a place there).
+    static func dockKind(for widget: HomeWidget) -> WidgetKind? {
+        switch widget {
+        case .calendar: return .clock
+        case .music: return .nowPlaying
+        case .system: return .stats
+        case .shortcuts: return .shortcuts
+        case .todo: return .todo
+        default: return allCases.first { $0.homeWidget == widget }
+        }
+    }
+
     var title: String {
+        if let home = homeWidget { return home.title }
         switch self {
         case .clock: return "Today & Calendar"
         case .nowPlaying: return "Now Playing"
@@ -192,10 +231,12 @@ enum WidgetKind: String, CaseIterable, Identifiable {
         case .downloads: return "Downloads"
         case .todo: return "To-do"
         case .care: return "Care Reminders"
+        default: return homeWidget?.title ?? rawValue
         }
     }
 
     var symbol: String {
+        if let home = homeWidget { return home.symbol }
         switch self {
         case .clock: return "calendar"
         case .nowPlaying: return "music.note"
@@ -205,6 +246,7 @@ enum WidgetKind: String, CaseIterable, Identifiable {
         case .downloads: return "arrow.down.circle"
         case .todo: return "checklist"
         case .care: return "heart"
+        default: return "square"
         }
     }
 }
@@ -332,7 +374,13 @@ final class AppSettings: ObservableObject {
     private init() {
         edge = DockEdge(rawValue: defaults.string(forKey: Keys.edge) ?? "") ?? .right
         pinned = defaults.bool(forKey: Keys.pinned)
-        hiddenWidgets = Set(defaults.stringArray(forKey: Keys.hidden) ?? [])
+        var hidden = Set(defaults.stringArray(forKey: Keys.hidden) ?? [])
+        // Dock widgets added by an update start switched off (once; after that the user decides).
+        let known = Set(defaults.stringArray(forKey: "knownDockWidgets") ?? WidgetKind.original.map(\.rawValue))
+        for kind in WidgetKind.allCases where !known.contains(kind.rawValue) { hidden.insert(kind.rawValue) }
+        defaults.set(WidgetKind.allCases.map(\.rawValue), forKey: "knownDockWidgets")
+        defaults.set(Array(hidden), forKey: Keys.hidden)
+        hiddenWidgets = hidden
         waterEnabled = defaults.object(forKey: Keys.waterOn) as? Bool ?? true
         waterMinutes = defaults.object(forKey: Keys.waterMin) as? Int ?? 45
         postureEnabled = defaults.object(forKey: Keys.postureOn) as? Bool ?? true

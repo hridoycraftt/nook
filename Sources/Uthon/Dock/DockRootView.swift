@@ -117,6 +117,12 @@ struct WidgetHost: View {
         case .downloads: DownloadsWidget()
         case .todo: TodoWidget()
         case .care: CareWidget()
+        default:
+            if let widget = kind.homeWidget {
+                // The Home tile itself, full dock width (it lays itself out for the space).
+                HomeWidgetView(item: HomeItem(widget))
+                    .frame(height: widget == .verse ? 190 : 150)
+            }
         }
     }
 }
