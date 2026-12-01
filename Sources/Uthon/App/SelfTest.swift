@@ -952,7 +952,9 @@ enum SelfTest {
         IslandController.shared.showPeek(.download(URL(fileURLWithPath: "/System/Applications/Calculator.app")), duration: 6)
         check("Download pop-up shows", IslandModel.shared.peek?.kind.type == .download)
         RunLoop.main.run(until: Date().addingTimeInterval(1.3))
-        check("Download pop-up leaves after the chosen 0.5 s (not the old 6 s)", IslandModel.shared.peek == nil)
+        // Another pop-up (network, a new ayah…) may have arrived meanwhile; only the download one must be gone.
+        check("Download pop-up leaves after the chosen 0.5 s (not the old 6 s)", IslandModel.shared.peek?.kind.type != .download,
+              IslandModel.shared.peek.map { "still showing: \($0.kind.type)" } ?? "")
         library.peekDurations = savedDurations
         IslandController.shared.showPeek(.network(online: false))
         check("Offline pop-up appears", IslandModel.shared.peek?.kind == .network(online: false))
