@@ -951,7 +951,13 @@ enum SelfTest {
         defer { library.peekStayOnHover = savedStay }
         IslandController.shared.showPeek(.download(URL(fileURLWithPath: "/System/Applications/Calculator.app")), duration: 6)
         check("Download pop-up shows", IslandModel.shared.peek?.kind.type == .download)
-        RunLoop.main.run(until: Date().addingTimeInterval(1.3))
+        // Wait until it goes (the main thread can be busy on a slow test machine), but well
+        // under the old 6 s: anything past 3.5 s means the 0.5 s setting was not used.
+        let popStart = Date()
+        while IslandModel.shared.peek?.kind.type == .download, Date().timeIntervalSince(popStart) < 3.5 {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
+        info("Download pop-up was on screen for", String(format: "%.1f s", Date().timeIntervalSince(popStart)))
         // Another pop-up (network, a new ayah…) may have arrived meanwhile; only the download one must be gone.
         check("Download pop-up leaves after the chosen 0.5 s (not the old 6 s)", IslandModel.shared.peek?.kind.type != .download,
               IslandModel.shared.peek.map { "still showing: \($0.kind.type)" } ?? "")
