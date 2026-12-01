@@ -245,6 +245,12 @@ enum SnapshotTour {
         add("dock") {
             render(DockContentView(), size: CGSize(width: 300, height: 1400), shape: false, name: "dock")
         }
+        // Every widget the side dock can show, without the scroll view (which renders blank here).
+        let dockKinds = WidgetKind.allCases.filter { $0.homeWidget != nil }
+        add("dock-widgets") {
+            render(VStack(spacing: 10) { ForEach(dockKinds) { WidgetHost(kind: $0) } }.padding(12),
+                   size: CGSize(width: 300, height: CGFloat(dockKinds.count) * 165 + 60), shape: false, name: "dock-widgets")
+        }
 
         // 2. Live captures of the real windows (shows the actual glass on this macOS).
         add("live-page2-open") {
