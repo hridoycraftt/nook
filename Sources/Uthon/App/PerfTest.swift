@@ -39,7 +39,6 @@ enum PerfTest {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for w in NSApp.windows where w.title.contains("Welcome") || w.identifier?.rawValue == "onboarding" { w.orderOut(nil) }
         let settings = AppSettings.shared
-        let library = UserLibrary.shared
         settings.islandEnabled = true
         settings.hotkeyEnabled = false
         let island = IslandController.shared

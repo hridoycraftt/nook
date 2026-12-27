@@ -1175,7 +1175,7 @@ enum SelfTest {
         check("Nothing typed, no results", SettingsSearch.results("  ").isEmpty)
         check("\"dim\" finds Night Dimming", pages("dim").contains(.night))
         check("\"hijri\" finds the Hijri setting", pages("hijri").contains(.ramadan))
-        check("A wallpaper's name finds the Wallpaper page", pages("Aurora").contains(.wallpaper))
+        check("\"desktop picture\" finds the Wallpaper page", pages("desktop picture").contains(.wallpaper))
         check("\"battery\" finds the batteries", pages("batter").contains(.widgets))
         check("\"sehri\" finds the reminder", pages("sehri").contains(.ramadan))
         check("Page names come first", SettingsSearch.results("Wallpaper").first?.isPage == true)
