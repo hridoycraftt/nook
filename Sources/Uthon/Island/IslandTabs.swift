@@ -666,8 +666,7 @@ struct SystemTile: View {
                 ResponsiveRings(items: items)
             }
         }
-        .onAppear { SystemStatsStore.shared.setActive(true) }
-        .onDisappear { SystemStatsStore.shared.setActive(false) }
+        .whileLive { SystemStatsStore.shared.setActive($0) }
     }
 }
 
@@ -976,7 +975,7 @@ struct ProgressRow: View {
     let track: NowPlayingStore.Track
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+        LiveTimeline(every: 0.5) { context in
             let position = track.currentPosition(at: context.date)
             let fraction = track.duration > 0 ? min(max(position / track.duration, 0), 1) : 0
             HStack(spacing: 8) {
@@ -1013,7 +1012,7 @@ struct IslandCalendarTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            TimelineView(.periodic(from: .now, by: 30)) { context in
+            LiveTimeline(every: 30) { context in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(context.date.formatted(.dateTime.weekday(.wide).locale(Localization.locale)).uppercased())
                         .font(.system(size: 10, weight: .bold))
@@ -1601,7 +1600,7 @@ struct IslandTimerTab: View {
 
     @ViewBuilder private var timerPanel: some View {
         if timers.timerActive || timers.alarmRinging {
-            TimelineView(.periodic(from: .now, by: 0.25)) { context in
+            LiveTimeline(every: 0.25) { context in
                 HStack(spacing: 16) {
                     ZStack {
                         RingProgress(progress: timers.alarmRinging ? 1 : timers.progress(at: context.date), lineWidth: 6)
@@ -1660,7 +1659,7 @@ struct IslandTimerTab: View {
     private var stopwatchPanel: some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionLabel("Stopwatch")
-            TimelineView(.periodic(from: .now, by: 0.1)) { context in
+            LiveTimeline(every: 0.1) { context in
                 Text(TimerStore.format(timers.elapsed(at: context.date), tenths: true))
                     .font(.system(size: 28, weight: .semibold, design: .rounded))
                     .monospacedDigit()
@@ -1836,6 +1835,9 @@ struct IslandNotes: View {
 
 struct IslandMirror: View {
     @State private var status = AVCaptureDevice.authorizationStatus(for: .video)
+    /// The camera runs only while the island is open on this tab (it used to stay on after
+    /// the island closed, light included).
+    @Environment(\.nookLive) private var live
 
     var body: some View {
         HStack(spacing: 14) {
@@ -1853,8 +1855,10 @@ struct IslandMirror: View {
                         .foregroundStyle(Theme.accent)
                     }
                     .foregroundStyle(Color.secondary)
-                } else {
+                } else if live {
                     CameraPreview()
+                } else {
+                    Color.black
                 }
             }
             .frame(width: 240)

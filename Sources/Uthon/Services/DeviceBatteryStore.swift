@@ -58,6 +58,7 @@ final class DeviceBatteryStore: ObservableObject {
         guard deviceTimer?.timeInterval != interval else { return }
         deviceTimer?.invalidate()
         let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in self?.refreshDevices() }
+        t.tolerance = interval * 0.2
         RunLoop.main.add(t, forMode: .common)
         deviceTimer = t
     }
@@ -75,6 +76,7 @@ final class DeviceBatteryStore: ObservableObject {
             hasInternalBattery = true
             lastCharging = battery.pluggedIn
             let p = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.checkPower() }
+            p.tolerance = 2 * 0.2
             RunLoop.main.add(p, forMode: .common)
             powerTimer = p
         }
@@ -83,6 +85,7 @@ final class DeviceBatteryStore: ObservableObject {
     // MARK: MacBook charging
 
     private func checkPower() {
+        if ScreenState.resting { return }   // displays asleep or user switched out
         guard let battery = Self.internalBattery() else { return }
         defer { lastCharging = battery.pluggedIn }
         if let last = lastCharging, !last, battery.pluggedIn, AppSettings.shared.peekCharging {
@@ -248,9 +251,12 @@ final class DeviceBatteryStore: ObservableObject {
         merge(parseRegistry(run("/usr/sbin/ioreg", ["-r", "-l", "-a", "-k", "BatteryPercent"])), source: "ioreg")
         merge(powerSourceAccessories(), source: "Power sources")
         merge(bluetoothDevices(), source: "Bluetooth")
-        merge(parseBluetooth(run("/usr/sbin/system_profiler", ["SPBluetoothDataType", "-json"])), source: "System Information")
+        // system_profiler is slow (a second or more of CPU): run it once and read both
+        // the levels and the names from the same output.
+        let profile = run("/usr/sbin/system_profiler", ["SPBluetoothDataType", "-json"])
+        merge(parseBluetooth(profile), source: "System Information")
         // Last chance for a real name: System Information lists every paired device by address.
-        let names = bluetoothNames(run("/usr/sbin/system_profiler", ["SPBluetoothDataType", "-json"]))
+        let names = bluetoothNames(profile)
         for index in result.indices where result[index].nameIsGuess {
             if let address = result[index].address, let name = names[address] {
                 result[index].name = name

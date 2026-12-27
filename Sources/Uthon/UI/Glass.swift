@@ -248,9 +248,10 @@ struct NotchShape: Shape {
 struct EqualizerBars: View {
     var playing: Bool
     var color: Color = Theme.accent
+    @Environment(\.nookLive) private var live
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !playing)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !playing || !live)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             GeometryReader { geo in
                 HStack(alignment: .center, spacing: geo.size.width * 0.14) {

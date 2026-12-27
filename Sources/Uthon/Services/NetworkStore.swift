@@ -54,6 +54,7 @@ final class NetworkStore: NSObject, ObservableObject, CLLocationManagerDelegate 
         m.start(queue: DispatchQueue(label: "uthon.network"))
         monitor = m
         let t = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.tick() }
+        t.tolerance = 2 * 0.2
         RunLoop.main.add(t, forMode: .common)
         timer = t
         updateLocationState()
@@ -85,6 +86,7 @@ final class NetworkStore: NSObject, ObservableObject, CLLocationManagerDelegate 
     }
 
     private func tick() {
+        if ScreenState.resting { return }   // displays asleep or user switched out
         // Only changed values are published: every published change redraws whatever shows it.
         var newRSSI: Int?, newRate: Double?, newSSID: String?
         if let interface = CWWiFiClient.shared().interface(), interface.powerOn() {

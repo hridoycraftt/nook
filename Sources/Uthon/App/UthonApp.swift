@@ -30,6 +30,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         MenuTracker.shared.start()
         AppearanceWatcher.shared.start()
+        // (Not under the automated tests: a test machine's screen may sleep mid-run.)
+        if !SelfTest.isActive && !CommandLine.arguments.contains(where: { $0.hasPrefix("--snapshot") || $0.hasPrefix("--perf") || $0.hasPrefix("--anim") }) {
+            ScreenState.start()
+        }
 
         AppSettings.shared.$appearance
             .sink { appearance in
@@ -83,7 +87,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { SettingsWindowController.shared.prepare() }
         }
         // Check Apple Intelligence in the background, so the AI tab opens at once.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { AIService.shared.warmUp() }
+        // (Only when the AI tab is on: the check loads Apple's language model framework.)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            if UserLibrary.shared.aiEnabled { AIService.shared.warmUp() }
+        }
         BottomDockController.shared.start()
         AppIcon.apply()
 

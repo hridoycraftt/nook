@@ -16,6 +16,16 @@ final class BrightnessController {
 
     var isAvailable: Bool { getBrightness != nil && current != nil }
 
+    /// The built-in screen (iMac / MacBook), whichever display is the main one: with an
+    /// external monitor set as main, asking the main display failed and brightness stopped.
+    static var display: CGDirectDisplayID {
+        var count: UInt32 = 0
+        guard CGGetOnlineDisplayList(0, nil, &count) == .success, count > 0 else { return CGMainDisplayID() }
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        guard CGGetOnlineDisplayList(count, &ids, &count) == .success else { return CGMainDisplayID() }
+        return ids.prefix(Int(count)).first { CGDisplayIsBuiltin($0) != 0 } ?? CGMainDisplayID()
+    }
+
     func start() {
         if let handle = dlopen("/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_NOW) {
             if let symbol = dlsym(handle, "DisplayServicesGetBrightness") {
@@ -28,6 +38,7 @@ final class BrightnessController {
         guard getBrightness != nil, current != nil else { return }
         last = current
         let t = Timer(timeInterval: 0.3, repeats: true) { [weak self] _ in self?.poll() }
+        t.tolerance = 0.3 * 0.2
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
@@ -35,11 +46,11 @@ final class BrightnessController {
     var current: Float? {
         guard let getBrightness else { return nil }
         var value: Float = 0
-        return getBrightness(CGMainDisplayID(), &value) == 0 ? value : nil
+        return getBrightness(Self.display, &value) == 0 ? value : nil
     }
 
     func set(_ value: Float) {
-        _ = setBrightness?(CGMainDisplayID(), max(0, min(1, value)))
+        _ = setBrightness?(Self.display, max(0, min(1, value)))
     }
 
     func nudge(_ delta: Float) {
@@ -49,6 +60,7 @@ final class BrightnessController {
     }
 
     private func poll() {
+        if ScreenState.resting { return }   // displays asleep or user switched out
         guard let value = current else { return }
         defer { last = value }
         // Ignore the slow drift of automatic brightness; key presses move it in bigger steps.

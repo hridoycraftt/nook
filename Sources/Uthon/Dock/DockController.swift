@@ -53,6 +53,7 @@ final class DockController {
         panel = p
 
         let t = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in self?.tick() }
+        t.tolerance = 0.1 * 0.2
         RunLoop.main.add(t, forMode: .common)
         timer = t
 
@@ -184,6 +185,7 @@ final class DockController {
     // MARK: Mouse tracking
 
     private func tick() {
+        if ScreenState.resting { return }   // displays asleep or user switched out
         guard let panel else { return }
         let settings = AppSettings.shared
         let mouse = NSEvent.mouseLocation

@@ -74,7 +74,7 @@ struct WorldClockTile: View {
             VStack(alignment: .leading, spacing: 6) {
                 SectionLabel("World Clock")
                 Spacer(minLength: 0)
-                TimelineView(.periodic(from: .now, by: 30)) { context in
+                LiveTimeline(every: 30) { context in
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(library.worldClocks.prefix(4), id: \.self) { identifier in
                             if let zone = TimeZone(identifier: identifier) {
@@ -143,7 +143,7 @@ struct PrayerTile: View {
             VStack(alignment: .leading, spacing: 4) {
                 SectionLabel("Prayer Times")
                 if let place = weather.place {
-                    TimelineView(.periodic(from: .now, by: 30)) { context in
+                    LiveTimeline(every: 30) { context in
                         content(place: place, now: context.date)
                     }
                 } else {

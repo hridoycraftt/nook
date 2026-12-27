@@ -67,6 +67,7 @@ final class NotificationMirror: ObservableObject {
         checkAccess()
         lastID = -1   // the first (background) read finds where the newest one is
         let t = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.poll() }
+        t.tolerance = 2 * 0.2
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
@@ -95,8 +96,9 @@ final class NotificationMirror: ObservableObject {
         // A real query: opening succeeds even when Full Disk Access is missing.
         var stmt: OpaquePointer?
         defer { sqlite3_finalize(stmt) }
-        guard sqlite3_prepare_v2(db, "SELECT count(*) FROM record", -1, &stmt, nil) == SQLITE_OK,
-              sqlite3_step(stmt) == SQLITE_ROW else {
+        // (One row at most: counting the whole table every two seconds was wasted work.)
+        guard sqlite3_prepare_v2(db, "SELECT 1 FROM record LIMIT 1", -1, &stmt, nil) == SQLITE_OK,
+              [SQLITE_ROW, SQLITE_DONE].contains(sqlite3_step(stmt)) else {
             sqlite3_close(db)
             return nil
         }
@@ -109,6 +111,7 @@ final class NotificationMirror: ObservableObject {
     private var polling = false
 
     private func poll() {
+        if ScreenState.resting { return }   // displays asleep or user switched out
         guard !polling else { return }
         polling = true
         let since = lastID

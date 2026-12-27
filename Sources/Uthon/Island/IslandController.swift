@@ -56,10 +56,12 @@ final class IslandController {
         panel = p
 
         let t = Timer(timeInterval: 0.06, repeats: true) { [weak self] _ in self?.tick() }
+        t.tolerance = 0.06 * 0.2
         RunLoop.main.add(t, forMode: .common)
         timer = t
 
         let slow = Timer(timeInterval: 30, repeats: true) { [weak self] _ in self?.slowTick() }
+        slow.tolerance = 30 * 0.2
         RunLoop.main.add(slow, forMode: .common)
         slowTimer = slow
 
@@ -247,6 +249,7 @@ final class IslandController {
     // MARK: Tracking
 
     private func tick() {
+        if ScreenState.resting { return }   // displays asleep or user switched out
         guard AppSettings.shared.islandEnabled, let s = screen, let panel else { return }
         let mouse = NSEvent.mouseLocation
         let pressed = NSEvent.pressedMouseButtons != 0
@@ -285,11 +288,11 @@ final class IslandController {
         if let peek = model.peek {
             let inside = Self.contains(rect(for: model.peekSize(peek.kind), on: s).insetBy(dx: -6, dy: -6), mouse)
             peekHovered = inside
-            panel.ignoresMouseEvents = !inside
+            if panel.ignoresMouseEvents == inside { panel.ignoresMouseEvents = !inside }
             if inside { return }
         } else {
             peekHovered = false
-            panel.ignoresMouseEvents = true
+            if !panel.ignoresMouseEvents { panel.ignoresMouseEvents = true }
         }
 
         let activity = IslandModel.currentActivity()

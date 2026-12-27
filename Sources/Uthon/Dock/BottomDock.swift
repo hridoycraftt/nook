@@ -125,8 +125,20 @@ final class BottomDockController: ObservableObject {
         panel = p
 
         let t = Timer(timeInterval: 0.15, repeats: true) { [weak self] _ in self?.tick() }
+        t.tolerance = 0.15 * 0.2
         RunLoop.main.add(t, forMode: .common)
         timer = t
+
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                // The Dock animates the new icon in; look once it has settled.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    guard let self, UserLibrary.shared.bottomDockEnabled else { return }
+                    self.layout()
+                }
+            }
+        }
 
         let library = UserLibrary.shared
         Publishers.MergeMany(
@@ -392,12 +404,15 @@ final class BottomDockController: ObservableObject {
     }
 
     private func tick() {
+        if ScreenState.resting { return }   // displays asleep or user switched out
         let library = UserLibrary.shared
         guard library.bottomDockEnabled else {
             if isShown { hide() }
             return
         }
-        if Date().timeIntervalSince(lastDockCheck) > 0.5 { layout() }
+        // The Dock's size is checked every 1.5 s (it was twice a second), and at once when an
+        // app opens or quits, which is when it usually changes.
+        if Date().timeIntervalSince(lastDockCheck) > 1.5 { layout() }
         guard library.bottomDockAutoHide else { return }
         // Auto-hide: appear when the mouse touches the bottom edge below the bar.
         let mouse = NSEvent.mouseLocation

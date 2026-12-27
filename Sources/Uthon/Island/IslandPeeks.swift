@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import ImageIO
 
 /// A short pop-up that drops out of the island (volume, AirPods, downloads...).
 struct PeekView: View {
@@ -401,11 +402,25 @@ private struct FilePeek: View {
     let title: String
     let symbol: String
     let thumbnail: Bool
+    /// A small picture, made once in the background (decoding a whole screenshot on every
+    /// redraw of the pop-up's spring made it stutter).
+    @State private var image: NSImage?
+
+    /// A 132-pixel thumbnail (44 pt at 3x), without decoding the full picture.
+    nonisolated static func smallImage(of url: URL) -> NSImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                  kCGImageSourceCreateThumbnailFromImageAlways: true,
+                  kCGImageSourceCreateThumbnailWithTransform: true,
+                  kCGImageSourceThumbnailMaxPixelSize: 132,
+              ] as CFDictionary) else { return nil }
+        return NSImage(cgImage: cg, size: NSSize(width: 44, height: 44))
+    }
 
     var body: some View {
         HStack(spacing: 12) {
             Group {
-                if thumbnail, let image = NSImage(contentsOf: url) {
+                if thumbnail, let image {
                     Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
                 } else {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable()
@@ -414,6 +429,11 @@ private struct FilePeek: View {
             .frame(width: 44, height: 44)
             .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             .onDrag { NSItemProvider(object: url as NSURL) }
+            .task(id: url) {
+                guard thumbnail else { return }
+                let file = url
+                image = await Task.detached(priority: .userInitiated) { FilePeek.smallImage(of: file) }.value
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Label(L(title), systemImage: symbol)
                     .font(.system(size: 11, weight: .semibold))

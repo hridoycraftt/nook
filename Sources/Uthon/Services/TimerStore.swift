@@ -81,16 +81,16 @@ final class TimerStore: ObservableObject {
     private func ensureTicker() {
         guard ticker == nil else { return }
         let t = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in self?.tick() }
+        t.tolerance = 0.05
         RunLoop.main.add(t, forMode: .common)
         ticker = t
     }
 
     private func tick() {
         guard let end = timerEnd else {
-            if pausedRemaining == nil {
-                ticker?.invalidate()
-                ticker = nil
-            }
+            // Stopped or paused: nothing to count (resuming starts the ticker again).
+            ticker?.invalidate()
+            ticker = nil
             return
         }
         if Date() >= end {

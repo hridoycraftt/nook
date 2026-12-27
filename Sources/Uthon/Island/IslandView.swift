@@ -104,6 +104,8 @@ struct IslandView: View {
                 // then has nothing to update. Same frame either way, so nothing ever moves.
                 if model.contentMounted || mode == .open {
                     ExpandedIsland()
+                        // Hidden while closed: its clocks, camera and polling rest meanwhile.
+                        .environment(\.nookLive, mode == .open)
                 } else {
                     Color.clear
                 }
@@ -551,7 +553,7 @@ private struct IslandHeader: View {
                 EmptyView()
             }
             if clock {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
+                LiveTimeline(every: 1) { context in
                     Text(context.date, format: .dateTime.hour().minute())
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .monospacedDigit()

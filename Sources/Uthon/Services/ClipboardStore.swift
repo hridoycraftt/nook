@@ -30,11 +30,13 @@ final class ClipboardStore: ObservableObject {
         guard timer == nil else { return }
         items = UserLibrary.shared.pinnedClips.map { Item(text: $0, image: nil, date: Date(), pinned: true) }
         let t = Timer(timeInterval: 0.6, repeats: true) { [weak self] _ in self?.poll() }
+        t.tolerance = 0.6 * 0.2
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
 
     private func poll() {
+        if ScreenState.resting { return }   // displays asleep or user switched out
         let board = NSPasteboard.general
         guard board.changeCount != lastChange else { return }
         lastChange = board.changeCount
