@@ -42,7 +42,6 @@ enum PerfTest {
         let library = UserLibrary.shared
         settings.islandEnabled = true
         settings.hotkeyEnabled = false
-        library.liveEnabled = false
         let island = IslandController.shared
         let tabs = settings.visibleIslandTabs
 
@@ -55,16 +54,8 @@ enum PerfTest {
             Phase(name: "tab-switch", seconds: 7, setup: { island.expand(tab: .home, sticky: true) }, every: 0.6, tick: { i in
                 IslandModel.shared.tab = tabs[i % max(tabs.count, 1)]
             }),
-            Phase(name: "wallpaper-idle", seconds: 6, setup: {
-                island.collapse()
-                library.livePauseCovered = false
-                library.livePauseOnBattery = false
-                library.liveStyle = LiveStyle.aurora.rawValue
-                library.liveMode = LiveMode.live.rawValue
-                library.liveEnabled = true
-                LiveWallpaper.shared.start()
-            }),
-            Phase(name: "wallpaper-open-close", seconds: 7, setup: { island.collapse() }, every: 0.7, tick: { i in
+            Phase(name: "idle", seconds: 6, setup: { island.collapse() }),
+            Phase(name: "idle-open-close", seconds: 7, setup: { island.collapse() }, every: 0.7, tick: { i in
                 if i % 2 == 0 { island.expand(tab: .home, sticky: true) } else { island.collapse() }
             }),
         ]
@@ -132,7 +123,6 @@ enum PerfTest {
 
     private static func finish() {
         link?.invalidate()
-        UserLibrary.shared.liveEnabled = false
         let text = report.joined(separator: "\n") + "\n"
         print(text)
         let name = CommandLine.arguments.contains("--profile") ? "perf-report-profiled.txt" : "perf-report.txt"

@@ -17,7 +17,6 @@ enum SettingsSearch {
         var list: [(String, SettingsTab)] = SettingsIndex.labels.compactMap { pair in
             SettingsTab(rawValue: pair.1).map { (pair.0, $0) }
         }
-        list += LiveStyle.allCases.map { ($0.title, .wallpaper) }
         list += HomeWidget.allCases.map { ($0.title, .home) }
         list += WidgetKind.allCases.map { ($0.title, .dock) }
         list += PeekType.allCases.map { ($0.title, .alerts) }

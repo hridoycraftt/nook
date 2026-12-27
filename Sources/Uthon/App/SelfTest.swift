@@ -646,7 +646,7 @@ enum SelfTest {
             board.setString("secret-password", forType: .string)
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 check("Clipboard skips passwords", !clipboard.items.contains { $0.text == "secret-password" })
-                liveWallpaperChecks { onlineChecks() }
+                onlineChecks()
             }
         }
     }
@@ -1125,107 +1125,6 @@ enum SelfTest {
         writer.finishWriting { done.signal() }
         done.wait()
         return writer.status == .completed ? url : nil
-    }
-
-    private static func liveWallpaperChecks(then next: @escaping () -> Void) {
-        step("Live wallpaper")
-        let library = UserLibrary.shared
-        check("At least 15 built-in live wallpapers", LiveStyle.allCases.count >= 15, "\(LiveStyle.allCases.count)")
-        var broken: [String] = [], flat: [String] = [], still: [String] = []
-        var slowest = (name: "", ms: 0.0)
-        for style in LiveStyle.allCases {
-            guard LiveRenderer.pipeline(style) != nil else {
-                broken.append("\(style.rawValue): \(LiveRenderer.errors[style] ?? "?")")
-                continue
-            }
-            let start = CACurrentMediaTime()
-            guard let a = LiveRenderer.snapshot(style, width: 192, height: 120, mouse: [0.2, 0.3], react: 1) else {
-                broken.append("\(style.rawValue): no picture"); continue
-            }
-            let ms = (CACurrentMediaTime() - start) * 1000
-            if ms > slowest.ms { slowest = (style.rawValue, ms) }
-            let sa = stats(a)
-            if sa.mean < 4 || sa.spread < 1.5 { flat.append("\(style.rawValue) mean \(Int(sa.mean)) spread \(String(format: "%.1f", sa.spread))") }
-            if let b = LiveRenderer.snapshot(style, width: 192, height: 120, mouse: [0.8, 0.75], react: 1) {
-                let sb = stats(b)
-                var diff = 0.0
-                for i in 0..<min(sa.pixels.count, sb.pixels.count) { diff += abs(Double(sa.pixels[i]) - Double(sb.pixels[i])) }
-                diff /= Double(max(sa.pixels.count, 1))
-                if diff < 0.4 { still.append("\(style.rawValue) \(String(format: "%.2f", diff))") }
-            }
-        }
-        check("Every live wallpaper compiles and draws", broken.isEmpty, broken.joined(separator: "; "))
-        check("No live wallpaper is blank or flat", flat.isEmpty, flat.joined(separator: ", "))
-        check("Every live wallpaper reacts to the mouse", still.isEmpty, still.joined(separator: ", "))
-        info("Slowest first frame (incl. compile)", "\(slowest.name) \(Int(slowest.ms)) ms")
-        // Steady-state cost of one full-HD frame for the heaviest designs.
-        var frameReport: [String] = []
-        for style in LiveStyle.allCases {
-            let start = CACurrentMediaTime()
-            for i in 0..<3 { _ = LiveRenderer.snapshot(style, width: 2560, height: 1600, time: Float(i)) }
-            frameReport.append("\(style.rawValue) \(Int((CACurrentMediaTime() - start) * 1000 / 3))")
-        }
-        info("Frame time at 2560×1600 native (ms, CI GPU, incl. read-back)", frameReport.joined(separator: ", "))
-
-        check("Pause rules: battery", LiveWallpaper.pauseReason(asleep: false, battery: true, lowPower: false, allCovered: false,
-                                                                pauseOnBattery: true, pauseLowPower: true, pauseCovered: true) != nil)
-        check("Pause rules: battery allowed", LiveWallpaper.pauseReason(asleep: false, battery: true, lowPower: false, allCovered: false,
-                                                                        pauseOnBattery: false, pauseLowPower: true, pauseCovered: true) == nil)
-        check("Pause rules: covered", LiveWallpaper.pauseReason(asleep: false, battery: false, lowPower: false, allCovered: true,
-                                                                pauseOnBattery: true, pauseLowPower: true, pauseCovered: true) != nil)
-        check("Pause rules: plays when seen", LiveWallpaper.pauseReason(asleep: false, battery: false, lowPower: false, allCovered: false,
-                                                                        pauseOnBattery: true, pauseLowPower: true, pauseCovered: true) == nil)
-
-        let live = LiveWallpaper.shared
-        live.testOnBattery = false
-        live.start()
-        library.livePauseCovered = false
-        library.liveMode = "live"
-        library.liveStyle = "halo"
-        library.liveEnabled = true
-        live.apply()
-        let desktop = Int(CGWindowLevelForKey(.desktopWindow))
-        check("Live wallpaper covers every screen", live.windows.count == NSScreen.screens.count, "\(live.windows.count)")
-        check("It sits at desktop level, behind the icons", live.windows.allSatisfy { $0.level.rawValue == desktop })
-        check("Clicks go through to the desktop", live.windows.allSatisfy { $0.ignoresMouseEvents })
-        check("Draws the chosen style", (live.windows.first?.contentView as? LiveMetalView)?.style == .halo)
-        library.liveFPS = 60
-        live.apply()
-        check("Frame rate setting applies", (live.windows.first?.contentView as? LiveMetalView)?.preferredFramesPerSecond == 60)
-        library.liveFPS = 30
-        live.testOnBattery = true
-        library.livePauseOnBattery = true
-        live.updatePause()
-        check("Pauses on battery", (live.windows.first?.contentView as? LiveMetalView)?.isPaused == true && !live.pauseReason.isEmpty)
-        live.testOnBattery = false
-        live.updatePause()
-        check("Plays again on power", (live.windows.first?.contentView as? LiveMetalView)?.isPaused == false)
-
-        guard let video = makeTestVideo() else {
-            check("Test video could be made", false)
-            library.liveEnabled = false
-            live.apply()
-            next()
-            return
-        }
-        library.videoPath = video.path
-        library.liveMode = "video"
-        live.apply()
-        check("Video mode uses a video layer", live.windows.first?.contentView is LiveVideoView)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            let player = live.videoPlayer
-            check("Video plays", player?.currentItem?.status == .readyToPlay && (player?.rate ?? 0) > 0,
-                  "status \(player?.currentItem?.status.rawValue ?? -1) rate \(player?.rate ?? -1)")
-            check("Video is silent by default", player?.isMuted == true)
-            library.liveEnabled = false
-            live.apply()
-            check("Turning it off removes it", live.windows.isEmpty && live.videoPlayer == nil)
-            library.liveMode = "live"
-            library.videoPath = ""
-            library.livePauseCovered = true
-            live.testOnBattery = nil
-            next()
-        }
     }
 
     private static func appearanceChecks() {

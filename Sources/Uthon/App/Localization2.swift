@@ -4,6 +4,8 @@ extension Localization {
     /// Bangla for the screens added in 0.6 (Quran & Hadith, Internet, Notifications,
     /// Night Dimming, Bottom Dock). Kept apart so no key is ever listed twice.
     static let banglaNew: [String: String] = [
+        "A desktop picture that changes by itself.": "নিজে নিজে বদলানো ডেস্কটপ ছবি।", "Desktop picture…": "ডেস্কটপ ছবি…",
+        "Nook can change your desktop picture for you, from its own collection or a folder of yours.": "Nook তোমার ডেস্কটপ ছবি নিজে বদলে দিতে পারে, নিজের সংগ্রহ থেকে বা তোমার কোনো ফোল্ডার থেকে।",
         // Settings tabs
         "Bottom Dock": "নিচের ডক", "Quran & Hadith": "কোরআন ও হাদিস", "Internet & Wi-Fi": "ইন্টারনেট ও Wi-Fi",
         "Notifications": "নোটিফিকেশন", "Night Dimming": "রাতে কম আলো", "Internet": "ইন্টারনেট",

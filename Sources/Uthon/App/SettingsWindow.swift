@@ -59,7 +59,7 @@ enum SettingsTab: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .general: return "Startup, your city, updates and privacy."
         case .look: return "Theme colours, glass, language and the look of Nook."
-        case .wallpaper: return "Live wallpapers that follow the mouse, your own video and the desktop picture."
+        case .wallpaper: return "A desktop picture that changes by itself."
         case .home: return "The widgets on the island's Home pages and their order."
         case .island: return "Size, tabs, gestures and how the island opens."
         case .ai: return "An assistant that runs on this Mac with Apple Intelligence."
@@ -514,7 +514,7 @@ private struct GeneralSettings: View {
                 }
             }
             Section(L("Wallpaper")) {
-                Button(L("Live wallpapers and desktop picture…")) { SettingsRouter.shared.tab = .wallpaper }
+                Button(L("Desktop picture…")) { SettingsRouter.shared.tab = .wallpaper }
             }
             Section(L("Privacy")) {
                 Text(L("Everything stays on this Mac: no account, no tracking, no cloud. Clipboard history skips passwords, and only pinned text is saved."))
