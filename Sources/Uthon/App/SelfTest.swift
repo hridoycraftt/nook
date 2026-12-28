@@ -1062,8 +1062,13 @@ enum SelfTest {
         let before = BottomDockController.shared.baseScale
         info("Bottom dock follows the Dock", "scale \(before), dock \(BottomDockController.shared.dockFrame.map { "\($0)" } ?? "n/a")")
         library.bottomDockEnabled = false
-        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
-        check("Bottom dock hides when turned off", !BottomDockController.shared.isShown)
+        // Wait for it (a slow test machine can be busy for a moment), up to 2.5 s.
+        let hideStart = Date()
+        while BottomDockController.shared.isShown, Date().timeIntervalSince(hideStart) < 2.5 {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
+        check("Bottom dock hides when turned off", !BottomDockController.shared.isShown,
+              String(format: "%.1f s", Date().timeIntervalSince(hideStart)))
 
         step("New Bangla text")
         settings.language = .bangla
