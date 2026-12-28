@@ -1,0 +1,27 @@
+Nook performance (1024x768 @1.0x)
+phase                    cpu %   frames     late   worst ms
+idle-closed                 3.4      360        0       16.7
+open-home                   7.7      358        1       38.0
+open-close                 46.3      377       14      233.3
+tab-switch                 13.0      399        9       83.3
+idle                        5.7      359        0       16.7
+idle-open-close            57.2      391       18       72.1
+
+Nook performance (1024x768 @1.0x)
+phase                    cpu %   frames     late   worst ms
+idle-closed                 2.1      360        0       16.7
+open-home                   4.7      360        0       16.7
+open-close                 50.2      401        4      252.0
+tab-switch                  9.9      399        8       82.0
+idle                        1.8      361        0       16.7
+idle-open-close            48.2      415        4       47.4
+
+Nook performance (1024x768 @1.0x)
+phase                    cpu %   frames     late   worst ms
+idle-closed                 1.9      357        3       46.9
+open-home                   3.9      344        6      143.9
+open-close                 44.5      316       43      172.0
+tab-switch                 11.7      364        9      280.7
+idle                        1.7      359        1       36.4
+idle-open-close            49.7      406        6       72.1
+

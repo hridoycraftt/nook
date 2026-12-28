@@ -1,0 +1,8 @@
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+anim-test 270.686 screen 1024.0x768.0 scale 1.0 island scale 0.6227027027027027
+anim-test 272.695 open 1
+anim-test 274.098 close 1
+anim-test 275.296 open 2
+anim-test 276.765 close 2
+anim-test 277.698 open 3
+anim-test 282.223 done
