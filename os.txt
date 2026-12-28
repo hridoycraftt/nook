@@ -1,0 +1,6 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+tour (light) did not finish cleanly
+tour (dark) did not finish cleanly
+CRASH REPORTS FOUND

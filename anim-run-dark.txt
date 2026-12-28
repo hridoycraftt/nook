@@ -1,0 +1,7 @@
+anim-test 495.986 screen 1920.0x1080.0 scale 1.0 island scale 1.0
+anim-test 497.996 open 1
+anim-test 499.394 close 1
+anim-test 500.589 open 2
+anim-test 501.996 close 2
+anim-test 502.996 open 3
+anim-test 507.544 done

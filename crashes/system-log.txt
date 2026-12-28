@@ -1,0 +1,36 @@
+Wall Clock adjustment detected - results might be strange while using --end
+Timestamp               Ty Process[PID:TID]
+2026-12-28 04:05:46.248 F  Nook[6564:5383] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:05:47.710 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:47.710 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:47.710 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:47.710 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:47.714 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:47.764 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:47.884 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:47.946 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:49.165 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:49.247 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:50.328 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:50.418 F  Nook[6564:5383] [com.apple.runtime-issues:AppKit] Invalid view geometry: height is negative.
+2026-12-28 04:05:53.007 Df Nook[6564:5386] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-28 04:06:08.003 F  Nook[7190:5b1e] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:06:17.741 Df Nook[7190:5b22] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-28 04:06:23.081 F  Nook[7469:5ea3] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:06:32.878 Df Nook[7469:5ea5] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-28 04:06:38.645 F  Nook[7734:6161] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:06:48.013 Df Nook[7734:6163] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-28 04:07:34.221 F  Nook[9166:7056] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:07:43.786 Df Nook[9166:7057] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-28 04:08:29.289 F  Nook[10529:7d88] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:08:38.743 Df Nook[10529:7d8b] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-28 04:09:24.549 F  Nook[11911:8b71] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:09:34.730 F  Nook[12219:8e7c] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:09:44.664 Df Nook[12219:8e7d] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-28 04:09:48.547 F  Nook[12710:934f] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:09:50.232 F  Nook[12710:934f] [com.apple.SwiftUI:Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<DraggingDestinationView>.
+2026-12-28 04:09:50.247 F  Nook[12710:934f] [com.apple.SwiftUI:Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<DraggingDestinationView>.
+2026-12-28 04:09:51.075 F  Nook[12809:949e] [com.apple.GenerativeModels:availability] <private>
+2026-12-28 04:09:52.676 F  Nook[12809:949e] [com.apple.SwiftUI:Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<DraggingDestinationView>.
+2026-12-28 04:09:52.681 F  Nook[12809:949e] [com.apple.SwiftUI:Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<AppKitProgressView>.
+2026-12-28 04:09:52.681 F  Nook[12809:949e] [com.apple.SwiftUI:Invalid Configuration] Unable to render flattened version of PlatformViewRepresentableAdaptor<DraggingDestinationView>.

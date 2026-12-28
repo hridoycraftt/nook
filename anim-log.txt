@@ -1,0 +1,14 @@
+480.899 screen 1920.0x1080.0 scale 1.0 island scale 1.0
+483.112 open 1
+484.526 close 1
+485.709 open 2
+487.136 close 2
+488.147 open 3
+492.639 done
+495.986 screen 1920.0x1080.0 scale 1.0 island scale 1.0
+497.996 open 1
+499.394 close 1
+500.589 open 2
+501.996 close 2
+502.996 open 3
+507.544 done
