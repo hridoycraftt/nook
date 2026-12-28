@@ -21,7 +21,7 @@ final class IslandController {
     private var outsideSince: Date?
     private var hoverSince: Date?
     static let hoverDelay: TimeInterval = 0.07
-    private var peekDeadline: Date?
+    private(set) var peekDeadline: Date?
     private var peekHovered = false
     private var stickyOpen = false
     private var lastCapsLock: Bool?

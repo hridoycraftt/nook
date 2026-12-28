@@ -949,17 +949,21 @@ enum SelfTest {
         let savedStay = library.peekStayOnHover
         library.peekStayOnHover = false
         defer { library.peekStayOnHover = savedStay }
+        let shownAt = Date()
         IslandController.shared.showPeek(.download(URL(fileURLWithPath: "/System/Applications/Calculator.app")), duration: 6)
         check("Download pop-up shows", IslandModel.shared.peek?.kind.type == .download)
-        // Wait until it goes (the main thread can be busy on a slow test machine), but well
-        // under the old 6 s: anything past 3.5 s means the 0.5 s setting was not used.
+        // The chosen time is what sets the pop-up's deadline (a stalled CI main thread can't skew this).
+        let planned = IslandController.shared.peekDeadline.map { $0.timeIntervalSince(shownAt) } ?? -1
+        check("Download pop-up is timed to the chosen 0.5 s (not the old 6 s)", planned > 0 && planned < 1.5,
+              String(format: "%.2f s", planned))
+        // And it really goes once that time is up (generous wait: a slow test machine can stall the main thread).
         let popStart = Date()
-        while IslandModel.shared.peek?.kind.type == .download, Date().timeIntervalSince(popStart) < 3.5 {
+        while IslandModel.shared.peek?.kind.type == .download, Date().timeIntervalSince(popStart) < 10 {
             RunLoop.main.run(until: Date().addingTimeInterval(0.1))
         }
         info("Download pop-up was on screen for", String(format: "%.1f s", Date().timeIntervalSince(popStart)))
         // Another pop-up (network, a new ayah…) may have arrived meanwhile; only the download one must be gone.
-        check("Download pop-up leaves after the chosen 0.5 s (not the old 6 s)", IslandModel.shared.peek?.kind.type != .download,
+        check("Download pop-up leaves by itself", IslandModel.shared.peek?.kind.type != .download,
               IslandModel.shared.peek.map { "still showing: \($0.kind.type)" } ?? "")
         library.peekDurations = savedDurations
         IslandController.shared.showPeek(.network(online: false))
