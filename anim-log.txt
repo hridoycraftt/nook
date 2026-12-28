@@ -1,0 +1,14 @@
+237.553 screen 1024.0x768.0 scale 1.0 island scale 0.6227027027027027
+239.558 open 1
+240.958 close 1
+242.158 open 2
+243.625 close 2
+244.625 open 3
+249.126 done
+252.477 screen 1024.0x768.0 scale 1.0 island scale 0.6227027027027027
+254.484 open 1
+255.879 close 1
+257.084 open 2
+258.501 close 2
+259.551 open 3
+264.006 done
