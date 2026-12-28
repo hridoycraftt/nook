@@ -7,7 +7,7 @@ import AVFoundation
 
 struct IslandHome: View {
     @ObservedObject private var settings = AppSettings.shared
-    private var model = IslandModel.shared
+    private var model: IslandModel { .shared }   // (computed: keeps the view's own initializer usable)
 
     private var page: Int { min(model.homePage, settings.pageCount - 1) }
 
@@ -93,7 +93,7 @@ struct IslandHome: View {
 private struct PageDots: View {
     let page: Int
     @ObservedObject private var settings = AppSettings.shared
-    private var model = IslandModel.shared
+    private var model: IslandModel { .shared }   // (computed: keeps the view's own initializer usable)
 
     var body: some View {
         HStack(spacing: 6) {
@@ -1184,7 +1184,7 @@ private struct ShortcutIcon: View {
 
 struct IslandShelf: View {
     @ObservedObject private var shelf = ShelfStore.shared
-    private var model = IslandModel.shared
+    private var model: IslandModel { .shared }   // (computed: keeps the view's own initializer usable)
 
     var body: some View {
         HStack(spacing: 10) {
@@ -1354,7 +1354,7 @@ struct ArtworkView: View {
 struct IslandControls: View {
     @ObservedObject private var actions = QuickActions.shared
     @ObservedObject private var settings = AppSettings.shared
-    private var model = IslandModel.shared
+    private var model: IslandModel { .shared }   // (computed: keeps the view's own initializer usable)
     @ObservedObject private var timers = TimerStore.shared
 
     var body: some View {

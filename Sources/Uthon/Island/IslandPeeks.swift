@@ -5,7 +5,7 @@ import ImageIO
 /// A short pop-up that drops out of the island (volume, AirPods, downloads...).
 struct PeekView: View {
     let kind: PeekKind
-    private var model = IslandModel.shared
+    private var model: IslandModel { .shared }   // (computed: keeps the view's own initializer usable)
 
     var body: some View {
         VStack(spacing: 0) {
