@@ -4,7 +4,7 @@ import EventKit
 
 /// Root of the island window: one shape that morphs between closed, peek and open.
 struct IslandView: View {
-    @ObservedObject private var model = IslandModel.shared
+    private var model = IslandModel.shared
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var player = NowPlayingStore.shared
     @ObservedObject private var care = CareReminders.shared
@@ -160,7 +160,7 @@ struct IslandView: View {
 
 private struct CompactActivity: View {
     let activity: IslandActivity
-    @ObservedObject private var model = IslandModel.shared
+    private var model = IslandModel.shared
     @ObservedObject private var player = NowPlayingStore.shared
     @ObservedObject private var timers = TimerStore.shared
 
@@ -257,7 +257,7 @@ struct RingProgress: View {
 // MARK: - Open island
 
 struct ExpandedIsland: View {
-    @ObservedObject private var model = IslandModel.shared
+    @Bindable private var model = IslandModel.shared
     @ObservedObject private var care = CareReminders.shared
     @ObservedObject private var settings = AppSettings.shared
 
@@ -343,7 +343,7 @@ struct ExpandedIsland: View {
 }
 
 private struct IslandHeader: View {
-    @ObservedObject private var model = IslandModel.shared
+    private var model = IslandModel.shared
     @ObservedObject private var shelf = ShelfStore.shared
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var weather = WeatherStore.shared

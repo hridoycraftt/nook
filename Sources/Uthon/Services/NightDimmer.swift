@@ -270,6 +270,8 @@ final class GammaDimmer {
     private var active = false
     /// Displays that refused a colour table the last time.
     private(set) var refused: Set<CGDirectDisplayID> = []
+    /// When the tables were last written.
+    private var lastApplied = Date.distantPast
 
     static func displays() -> [CGDirectDisplayID] {
         var count: UInt32 = 0
@@ -282,11 +284,22 @@ final class GammaDimmer {
     /// After sleep or a display change: start again from the displays' true colours, so the
     /// dimming is never applied on top of itself (which would get darker every time).
     func rebase() {
-        originals = [:]
         refused = []
         if active {
-            CGDisplayRestoreColorSyncSettings()
+            // Put back each display's own table first (not a system-wide reset, which also
+            // wiped other colour apps' settings), then dim again from it.
+            putBackOriginals()
             set(level: shown, warmth: shownWarmth)
+        }
+    }
+
+    /// Writes the saved, undimmed tables back to the displays we changed. A display we
+    /// know nothing about is left alone.
+    private func putBackOriginals() {
+        let online = Set(Self.displays())
+        for (id, table) in originals where online.contains(id) {
+            var r = table.r, g = table.g, b = table.b
+            _ = CGSetDisplayTransferByTable(id, UInt32(r.count), &r, &g, &b)
         }
     }
 
@@ -324,6 +337,7 @@ final class GammaDimmer {
             if CGSetDisplayTransferByTable(id, UInt32(r.count), &r, &g, &b) != .success { failed.insert(id) }
         }
         refused = failed
+        lastApplied = Date()
         return failed
     }
 
@@ -336,8 +350,9 @@ final class GammaDimmer {
             return []
         }
         if !active {
+            // Whatever the displays show now is their own colour, including any other colour
+            // app's adjustment: that is what we dim from and what we put back afterwards.
             originals = [:]
-            CGDisplayRestoreColorSyncSettings()
             active = true
             set(level: shown, warmth: warmth)
         }
@@ -349,7 +364,12 @@ final class GammaDimmer {
         ramp?.invalidate()
         let from = shown, fromWarmth = shownWarmth
         if abs(target - from) < 0.002 && abs(warmth - fromWarmth) < 0.002 {
-            if target <= 0.001 { restore() } else { set(level: target, warmth: warmth) }   // re-apply (macOS may have reset it)
+            if target <= 0.001 {
+                restore()
+            } else if Date().timeIntervalSince(lastApplied) > 300 {
+                // Re-apply now and then (macOS may have reset it), not on every check.
+                set(level: target, warmth: warmth)
+            }
             return
         }
         let steps = 30
@@ -375,7 +395,7 @@ final class GammaDimmer {
     func restore() {
         ramp?.invalidate()
         guard active else { return }
-        CGDisplayRestoreColorSyncSettings()
+        if originals.isEmpty { CGDisplayRestoreColorSyncSettings() } else { putBackOriginals() }
         active = false
         shown = 0
         shownWarmth = 0

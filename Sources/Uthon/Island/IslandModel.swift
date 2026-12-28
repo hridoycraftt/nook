@@ -1,4 +1,5 @@
 import SwiftUI
+import Observation
 
 enum IslandTab: String, CaseIterable, Identifiable {
     case home, controls, search, assistant, shelf, timer, clipboard, notes, mirror
@@ -134,30 +135,33 @@ struct Peek: Equatable {
     var kind: PeekKind
 }
 
-final class IslandModel: ObservableObject {
+/// Observed property by property (Observation), so a volume pop-up only redraws the views
+/// that show pop-ups, not the whole open island.
+@Observable
+final class IslandModel {
     static let shared = IslandModel()
 
-    @Published var expanded = false
+    var expanded = false
     /// The open island's content stays loaded, so opening never has to build it (that can take
     /// a moment); its data sources publish only real changes, so a closed island stays quiet.
-    @Published var contentMounted = true
-    @Published var tab: IslandTab = .home
-    @Published var hasNotch = false
-    @Published var notchSize = CGSize(width: 190, height: 32)
-    @Published var dropTargeted = false
-    @Published var peek: Peek?
+    var contentMounted = true
+    var tab: IslandTab = .home
+    var hasNotch = false
+    var notchSize = CGSize(width: 190, height: 32)
+    var dropTargeted = false
+    var peek: Peek?
     /// Control Center style editing of the Home and Controls rows.
-    @Published var editing = false
+    var editing = false
     /// The "+ Add Widget" gallery is open (the island grows to show it).
-    @Published var pickerOpen = false
+    var pickerOpen = false
     /// 0 = Uthon widgets, 1 = apps, 2 = presets
-    @Published var gallerySection = 0
+    var gallerySection = 0
     /// Which Home page is showing.
-    @Published var homePage = 0
+    var homePage = 0
     /// An open app folder on Home (shown in place of the widgets).
-    @Published var openFolder: UUID?
+    var openFolder: UUID?
     /// "Removed Weather · Undo" message after removing something.
-    @Published var undo: UndoAction?
+    var undo: UndoAction?
 
     struct UndoAction: Equatable {
         let id = UUID()
@@ -169,7 +173,7 @@ final class IslandModel: ObservableObject {
     }
 
     /// A short message at the bottom of the open island.
-    @Published var notice: String?
+    var notice: String?
 
     func notify(_ text: String) {
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { notice = text }
@@ -223,7 +227,7 @@ final class IslandModel: ObservableObject {
     var debugMarkers = false
 
     /// Size of the screen the island is on (set by IslandController).
-    @Published var screenSize = CGSize(width: 1512, height: 982)
+    var screenSize = CGSize(width: 1512, height: 982)
 
     /// The island's size: the user's setting, and with "fit to screen" on, never wider than
     /// about 45% (or taller than a quarter) of the screen. Everything inside is laid out at
